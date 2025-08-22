@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cyber Code: The Breach (Classroom Edition)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Import Font Cyberpunk */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto+Mono:wght@400;700&display=swap');
+
+        /* Palet Warna Cyberpunk */
+        :root {
+            --bg-color: #0A192F; /* Biru Tua */
+            --panel-bg: rgba(10, 25, 47, 0.85);
+            --neon-cyan: #64FFDA;
+            --neon-red: #FF6B6B;
+            --text-color: #ccd6f6;
+            --text-darker: #8892b0;
+            --border-color: rgba(100, 255, 218, 0.1);
+            --shadow-color: rgba(100, 255, 218, 0.5);
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            text-align: center;
+            background-color: var(--bg-color);
+            background-image:
+                linear-gradient(rgba(100, 255, 218, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 255, 218, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 150%;
+            background: linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.1) 10%, rgba(255, 255, 255, 0.2) 30%, transparent 70%, transparent 100%);
+            animation: scanline 2s linear infinite;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-50%); }
+            100% { transform: translateY(50%); }
+        }
+
+        .hidden { display: none !important; }
+
+        .screen {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            padding: 25px 30px;
+            max-width: 550px;
+            width: 90%;
+            transition: all 0.3s ease;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan);
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: var(--text-darker);
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        button {
+            font-family: 'Roboto Mono', monospace;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 8px;
+            cursor: pointer;
+            border: 1px solid var(--neon-cyan);
+            border-radius: 4px;
+            transition: all 0.3s;
+            display: block;
+            width: 100%;
+            background: transparent;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 3px var(--neon-cyan);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before { left: 0; }
+        button:hover {
+            background: var(--border-color);
+            box-shadow: 0 0 10px var(--shadow-color);
+        }
+
+        .btn-secondary {
+            border-color: var(--text-darker);
+            color: var(--text-darker);
+            text-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: rgba(136, 146, 176, 0.1);
+            box-shadow: 0 0 10px rgba(136, 146, 176, 0.3);
+            color: var(--text-color);
+            border-color: var(--text-color);
+        }
+
+        #guess-input {
+            font-family: 'Roboto Mono', monospace;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--text-darker);
+            color: var(--neon-cyan);
+            padding: 12px;
+            font-size: 24px;
+            width: 70%;
+            margin: 15px auto;
+            text-align: center;
+            border-radius: 4px;
+        }
+        #guess-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--shadow-color);
+        }
+
+        #hint {
+            font-size: 18px;
+            margin: 20px 0 10px 0;
+            min-height: 35px;
+            font-weight: 700;
+            border: 1px dashed var(--border-color);
+            padding: 10px;
+            background: rgba(0,0,0,0.1);
+            word-wrap: break-word;
+        }
+        
+        #search-space-visual {
+            width: 100%;
+            height: 15px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--text-darker);
+            border-radius: 2px;
+            margin: 0 auto 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #active-range-bar {
+            height: 100%;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 8px var(--shadow-color);
+            position: absolute;
+            transition: all 0.5s ease;
+        }
+
+
+        .correct { color: var(--neon-cyan); text-shadow: 0 0 5px var(--neon-cyan); }
+        .wrong { color: var(--neon-red); text-shadow: 0 0 5px var(--neon-red); }
+        .info { color: var(--text-color); }
+
+        #game-stats {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 1em;
+            color: var(--text-darker);
+        }
+        
+        #toggle-bgm-ingame {
+            background: none;
+            border: none;
+            color: var(--text-darker);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+            width: auto;
+            text-shadow: none;
+            box-shadow: none;
+        }
+        #toggle-bgm-ingame:hover {
+            color: var(--neon-cyan);
+        }
+
+        .glitch { /* etc. */ }
+    </style>
+</head>
+<body>
+    <div id="main-menu" class="screen">
+        <h1 data-text="CYBER CODE">CYBER CODE</h1>
+        <p>Sistem keamanan aktif. Pilih tindakan selanjutnya.</p>
+        <button id="play-btn" class="btn-primary">[ Mulai Misi ]</button>
+        <button id="how-to-play-btn" class="btn-secondary">[ Panduan Breaching ]</button>
+        <button id="settings-btn" class="btn-secondary">[ Pengaturan Sistem ]</button>
+    </div>
+
+    <div id="how-to-play-screen" class="screen hidden">
+        <h2>// PANDUAN BREACHING //</h2>
+        <p>Misi Anda: membobol kode akses numerik dari sistem target.</p>
+        <p>Setiap input yang gagal akan memicu respons sistem: `KODE TERLALU TINGGI` atau `KODE TERLALU RENDAH`.</p>
+        <p>Gunakan strategi membagi dua kemungkinan untuk menemukan kode secepat mungkin. Ini adalah strategi **Pencarian Biner**.</p>
+        <button class="back-to-menu btn-primary">[ Kembali ke Terminal ]</button>
+    </div>
+    
+    <div id="settings-screen" class="screen hidden">
+        <h2>// PENGATURAN SISTEM //</h2>
+        <p>Aktifkan atau nonaktifkan modul audio.</p>
+        <button id="toggle-sound-btn" class="btn-primary">Audio Module: ON</button>
+        <button class="back-to-menu btn-secondary">[ Kembali ke Terminal ]</button>
+    </div>
+
+    <div id="mode-selection" class="screen hidden">
+        <h2>// PILIH TARGET FIREWALL //</h2>
+        <p><b>Mode Latihan (Binary Search):</b> Latih skill membagi ruang pencarian.</p>
+        <button onclick="startGame('classic', 50)" class="btn-primary">Firewall Tier 1 (1-50)</button>
+        <button onclick="startGame('classic', 100)" class="btn-primary">Firewall Tier 2 (1-100)</button>
+        <p style="margin-top: 20px;"><b>Misi Berjangka (Time Attack):</b> Bobol sistem sebelum lockdown aktif!</p>
+        <button onclick="startGame('time-attack', 1000)" class="btn-primary">Server Utama (1-1000)</button>
+        <p style="margin-top: 20px;"><b>Analisis Algoritma:</b> Rasakan perbedaan efisiensi antar algoritma.</p>
+        <button onclick="startGame('linear-search', 50)" class="btn-secondary">Misi Perbandingan (1-50)</button>
+        <button class="back-to-menu btn-secondary" style="margin-top: 20px;">[ Kembali ke Terminal ]</button>
+    </div>
+    
+    <div id="game-screen" class="screen hidden">
+        <h2 id="game-title"></h2>
+        <p>// Masukkan Kode Akses //</p>
+        <input type="number" id="guess-input" placeholder="_" min="1">
+        <div id="hint">Menunggu input kode...</div>
+        <div id="search-space-visual">
+            <div id="active-range-bar"></div>
+        </div>
+        <div id="game-buttons" style="display: flex; gap: 10px;">
+            <button id="submit-btn" class="btn-primary" style="flex: 2;">[ EXECUTE ]</button>
+            <button id="hint-btn" class="btn-secondary" style="flex: 2;">[ Pindai Celah ]</button>
+        </div>
+        <div id="game-stats">
+            <p>Upaya: <span id="attempts">0</span></p>
+            <p id="timer-display" class="hidden">Lockdown: <span id="time">60</span>s</p>
+            <button id="toggle-bgm-ingame">🔊</button>
+        </div>
+        <button id="reset-btn" class="btn-secondary">[ Batalkan Misi ]</button>
+    </div>
+
+    <div id="debrief-screen" class="screen hidden">
+        <h2 id="debrief-title"></h2>
+        <p id="debrief-message"></p>
+        <div style="text-align: left; margin: 20px 0; border-top: 1px solid var(--border-color); padding-top: 20px;">
+            <h3 style="color: var(--neon-cyan); font-family: 'Orbitron', sans-serif;">// ANALISIS MISI //</h3>
+            <p><b>Strategi Optimal (Pencarian Biner):</b><br>
+            Cara tercepat adalah selalu menebak di tengah rentang yang tersisa. Ini memotong setengah kemungkinan setiap kali Anda menebak. Anda menggunakan strategi ini di mode latihan dan time attack.</p>
+            <p><b>Strategi Brute-Force (Pencarian Linear):</b><br>
+            Menebak angka secara berurutan (1, 2, 3, ...) sangat tidak efisien, terutama untuk rentang angka yang besar. Anda bisa merasakannya di Misi Perbandingan.</p>
+        </div>
+        <button class="back-to-menu btn-primary">[ Kembali ke Terminal Utama ]</button>
+    </div>
+
+    <audio id="bgm" src="bg1.mp3" loop></audio>
+    <audio id="correct-sfx" src="correct.mp3"></audio>
+    <audio id="wrong-sfx" src="wrong.mp3"></audio>
+
+    <script>
+        // --- DOM Elements ---
+        const screens = {
+            mainMenu: document.getElementById("main-menu"),
+            howToPlay: document.getElementById("how-to-play-screen"),
+            settings: document.getElementById("settings-screen"),
+            modeSelection: document.getElementById("mode-selection"),
+            game: document.getElementById("game-screen"),
+            debrief: document.getElementById("debrief-screen")
+        };
+        const buttons = {
+            play: document.getElementById("play-btn"),
+            howToPlay: document.getElementById("how-to-play-btn"),
+            settings: document.getElementById("settings-btn"),
+            toggleSound: document.getElementById("toggle-sound-btn"),
+            backToMenu: document.querySelectorAll(".back-to-menu"),
+            submit: document.getElementById("submit-btn"),
+            hint: document.getElementById("hint-btn"),
+            reset: document.getElementById("reset-btn"),
+            toggleBgmIngame: document.getElementById("toggle-bgm-ingame")
+        };
+        const gameElements = {
+            title: document.getElementById("game-title"),
+            input: document.getElementById("guess-input"),
+            hint: document.getElementById("hint"),
+            attempts: document.getElementById("attempts"),
+            timerDisplay: document.getElementById("timer-display"),
+            time: document.getElementById("time"),
+            debriefTitle: document.getElementById("debrief-title"),
+            debriefMessage: document.getElementById("debrief-message"),
+            activeRangeBar: document.getElementById("active-range-bar")
+        };
+        const sfx = {
+            correct: document.getElementById("correct-sfx"),
+            wrong: document.getElementById("wrong-sfx"),
+            bgm: document.getElementById("bgm")
+        };
+
+        // --- Game State ---
+        let state = {
+            secretNumber: 0,
+            attempts: 0,
+            maxNumber: 100,
+            mode: 'classic',
+            timer: null,
+            timeLeft: 60,
+            soundEnabled: true,
+            hintRange: [1, 100],
+            isGameOver: false,
+            nextRequiredGuess: 1
+        };
+
+        // --- Screen Navigation & Global Controls ---
+        function showScreen(screenId) {
+            for (let key in screens) {
+                screens[key].classList.add("hidden");
+            }
+            screens[screenId].classList.remove("hidden");
+        }
+
+        buttons.play.addEventListener("click", () => showScreen('modeSelection'));
+        buttons.howToPlay.addEventListener("click", () => showScreen('howToPlay'));
+        buttons.settings.addEventListener("click", () => showScreen('settings'));
+        
+        buttons.backToMenu.forEach(btn => btn.addEventListener("click", () => {
+             clearInterval(state.timer);
+             sfx.bgm.pause();
+             sfx.bgm.currentTime = 0;
+             showScreen('mainMenu');
+        }));
+
+        buttons.reset.addEventListener("click", () => {
+             clearInterval(state.timer);
+             sfx.bgm.pause();
+             sfx.bgm.currentTime = 0;
+             showScreen('modeSelection');
+        });
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            buttons.toggleSound.textContent = `Audio Module: ${state.soundEnabled ? 'ON' : 'OFF'}`;
+            buttons.toggleBgmIngame.textContent = state.soundEnabled ? '🔊' : '🔇';
+            
+            if (state.soundEnabled) {
+                if (!screens.game.classList.contains('hidden')) {
+                    sfx.bgm.play().catch(e => console.log("BGM play failed. User interaction needed."));
+                }
+            } else {
+                sfx.bgm.pause();
+            }
+        }
+
+        buttons.toggleSound.addEventListener("click", toggleSound);
+        buttons.toggleBgmIngame.addEventListener("click", toggleSound);
+
+        // --- Game Logic ---
+        function startGame(mode, max) {
+            state.mode = mode;
+            state.maxNumber = max;
+            state.secretNumber = Math.floor(Math.random() * state.maxNumber) + 1;
+            state.attempts = 0;
+            state.isGameOver = false;
+            state.hintRange = [1, state.maxNumber];
+            state.nextRequiredGuess = 1;
+            
+            if (state.soundEnabled) {
+                sfx.bgm.play().catch(e => console.log("BGM play failed until user interacts."));
+            }
+            
+            gameElements.input.value = "";
+            gameElements.input.disabled = false;
+            buttons.submit.disabled = false;
+            buttons.hint.disabled = false;
+            gameElements.attempts.textContent = '0';
+            updateHint('Menunggu input kode...', 'info');
+            gameElements.input.setAttribute('max', state.maxNumber);
+            
+            const levelMap = { 50: 'Firewall Tier 1', 100: 'Firewall Tier 2', 1000: 'Server Utama' };
+            if (mode === 'linear-search') {
+                gameElements.title.textContent = `// MISI PERBANDINGAN //`;
+                updateHint(`Mode Linear Search aktif. Mulai dari 1.`, 'info');
+            } else {
+                 gameElements.title.textContent = `// TARGET: ${levelMap[max]} //`;
+            }
+
+            if (state.mode === 'time-attack') {
+                state.timeLeft = 60;
+                gameElements.timerDisplay.classList.remove('hidden');
+                gameElements.time.textContent = state.timeLeft;
+                state.timer = setInterval(updateTimer, 1000);
+            } else {
+                gameElements.timerDisplay.classList.add('hidden');
+                clearInterval(state.timer);
+            }
+
+            updateVisualSearchSpace();
+            showScreen('game');
+        }
+
+        function checkGuess() {
+            if (state.isGameOver) return;
+            const guess = parseInt(gameElements.input.value);
+            if (isNaN(guess) || guess < 1 || guess > state.maxNumber) {
+                updateHint(`> ERROR: Input tidak valid. Masukkan antara 1-${state.maxNumber}.`, 'wrong');
+                return;
+            }
+            if (state.mode === 'linear-search' && guess !== state.nextRequiredGuess) {
+                updateHint(`> ERROR: Mode perbandingan mengharuskan tebakan berurutan. Tebak: ${state.nextRequiredGuess}`, 'wrong');
+                return;
+            }
+            state.attempts++;
+            gameElements.attempts.textContent = state.attempts;
+            if (state.mode === 'linear-search') {
+                state.nextRequiredGuess++;
+            }
+            if (guess < state.secretNumber) {
+                updateHint(`> INPUT: ${guess}. KODE TERLALU RENDAH. AKSES DITOLAK.`, 'wrong');
+                if (guess >= state.hintRange[0]) {
+                   state.hintRange[0] = guess + 1;
+                }
+                playSound(sfx.wrong);
+            } else if (guess > state.secretNumber) {
+                updateHint(`> INPUT: ${guess}. KODE TERLALU TINGGI. AKSES DITOLAK.`, 'wrong');
+                if (guess <= state.hintRange[1]) {
+                    state.hintRange[1] = guess - 1;
+                }
+                playSound(sfx.wrong);
+            } else {
+                winGame();
+            }
+            gameElements.input.value = "";
+            updateVisualSearchSpace();
+        }
+
+        function updateTimer() {
+            state.timeLeft--;
+            gameElements.time.textContent = state.timeLeft;
+            if (state.timeLeft <= 0) {
+                loseGame();
+            }
+        }
+        
+        function provideHint() {
+            if (state.isGameOver) return;
+            if(state.mode === 'linear-search') {
+                 updateHint(`> Hint dinonaktifkan pada Misi Perbandingan.`, 'info');
+                 return;
+            }
+            updateHint(`> Celah sistem terdeteksi antara [${state.hintRange[0]}] dan [${state.hintRange[1]}]`, 'info');
+            buttons.hint.disabled = true;
+            setTimeout(() => { if (!state.isGameOver) buttons.hint.disabled = false; }, 3000);
+        }
+
+        function winGame() {
+            clearInterval(state.timer);
+            playSound(sfx.correct);
+            endGame(true);
+        }
+
+        function loseGame() {
+            clearInterval(state.timer);
+            playSound(sfx.wrong);
+            endGame(false);
+        }
+        
+        function endGame(isWin) {
+            state.isGameOver = true;
+            gameElements.input.disabled = true;
+            buttons.submit.disabled = true;
+            buttons.hint.disabled = true;
+            showDebrief(isWin);
+        }
+
+        function showDebrief(isWin) {
+            if (isWin) {
+                gameElements.debriefTitle.textContent = "// MISI BERHASIL //";
+                gameElements.debriefTitle.className = 'correct';
+                gameElements.debriefMessage.textContent = `Kode ditemukan: ${state.secretNumber} dalam ${state.attempts} upaya.`;
+            } else {
+                gameElements.debriefTitle.textContent = "// MISI GAGAL //";
+                gameElements.debriefTitle.className = 'wrong';
+                gameElements.debriefMessage.textContent = `Waktu habis! Kode yang benar adalah ${state.secretNumber}.`;
+            }
+            showScreen('debrief');
+        }
+
+        function updateVisualSearchSpace() {
+            if (state.mode === 'linear-search') {
+                gameElements.activeRangeBar.style.width = '0%';
+                return;
+            }
+            const lowerBound = state.hintRange[0];
+            const upperBound = state.hintRange[1];
+            const totalRange = state.maxNumber;
+            const activeRange = Math.max(0, upperBound - lowerBound + 1);
+            const widthPercentage = (activeRange / totalRange) * 100;
+            const leftPercentage = ((lowerBound - 1) / totalRange) * 100;
+            gameElements.activeRangeBar.style.width = `${widthPercentage}%`;
+            gameElements.activeRangeBar.style.left = `${leftPercentage}%`;
+        }
+
+        function updateHint(message, className) {
+            gameElements.hint.textContent = message;
+            gameElements.hint.className = className;
+        }
+
+        function playSound(sound) {
+            if (state.soundEnabled) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("Audio play failed."));
+            }
+        }
+        
+        // --- Event Listeners ---
+        buttons.submit.addEventListener("click", checkGuess);
+        buttons.hint.addEventListener("click", provideHint);
+        gameElements.input.addEventListener("keyup", (event) => {
+            if (event.key === "Enter") {
+                checkGuess();
+            }
+        });
+    </script>
+</body>
+</html>
